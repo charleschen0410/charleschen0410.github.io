@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>乳癌良性與惡性分類｜陳彥嘉</title>
+<meta name="description" content="用 LDA、QDA 與 SVM 分類乳癌良性與惡性">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap"><a href="index.html"><b>陳彥嘉 Charles Chen</b></a><nav><a href="index.html#about">關於我</a><a href="index.html#works">作業成果</a><a href="index.html#next">自主分析</a><a href="index.html#contact">聯絡</a></nav></div></header>
+<main class="wrap">
+
+<section class="page"><h1>乳癌良性與惡性分類</h1><p>機器學習作業 01・2026/10/19・R（MASS、e1071）</p>
+<p>用細胞核影像算出的 30 個特徵，判斷腫瘤是良性（B）還是惡性（M），並比較 LDA、QDA、Linear SVM 與 RBF-SVM。</p>
+<p class="key">只看一次切分，四個模型的 Accuracy 都是 0.983。重複 200 次後，LDA 平均漏判 5.5 位惡性，其他三個模型約 2.5 位。</p></section>
+<section><h2>資料</h2><p>Breast Cancer Wisconsin (Diagnostic)，共 569 筆，良性 357 筆、惡性 212 筆，沒有遺漏值。惡性腫瘤的半徑、面積與凹陷程度明顯較大。</p><figure><img src="img/hw01_fig-000.png" alt="類別比例，以及五個重要變數在良性與惡性兩組的分布。" loading="lazy"><figcaption>類別比例，以及五個重要變數在良性與惡性兩組的分布。</figcaption></figure>
+<p>30 個特徵彼此高度相關，例如平均半徑與平均周長的相關係數是 0.998。前 5 個主成分保留了 84.5% 的變異。</p><figure><img src="img/hw01_fig-001.png" alt="相關係數熱圖、PCA 陡坡圖，以及訓練集在 PC1–PC2 上的分布。" loading="lazy"><figcaption>相關係數熱圖、PCA 陡坡圖，以及訓練集在 PC1–PC2 上的分布。</figcaption></figure></section>
+<section><h2>做法</h2><ol><li>分層抽樣，80% 訓練（454 筆）、20% 測試（115 筆）。</li><li>標準化與 PCA 只用訓練集估計，測試集只做投影，避免資料洩漏。</li><li>四個模型使用相同切分與相同的 5 個主成分。</li><li>整個流程重複 200 次，檢查結果是否穩定。</li></ol></section>
+<section><h2>結果</h2><p>200 次隨機切分的平均值，括號內是標準差：</p>
+<div class="scroll"><table><thead><tr><th>模型</th><th>Accuracy</th><th>Sensitivity</th><th>Specificity</th><th>平均漏判惡性</th></tr></thead><tbody><tr><td>LDA</td><td>0.951 (0.019)</td><td>0.872 (0.050)</td><td>0.998 (0.005)</td><td>5.5</td></tr><tr><td>QDA</td><td>0.961 (0.016)</td><td>0.943 (0.030)</td><td>0.971 (0.020)</td><td>2.5</td></tr><tr class=hit><td>Linear SVM</td><td>0.970 (0.014)</td><td>0.943 (0.038)</td><td>0.986 (0.013)</td><td>2.5</td></tr><tr><td>RBF-SVM</td><td>0.962 (0.017)</td><td>0.941 (0.037)</td><td>0.974 (0.017)</td><td>2.5</td></tr></tbody></table></div>
+<figure><img src="img/hw01_fig-002.png" alt="左：單次切分的表現。右：200 次切分的 Sensitivity 分布，菱形是平均。" loading="lazy"><figcaption>左：單次切分的表現。右：200 次切分的 Sensitivity 分布，菱形是平均。</figcaption></figure>
+<p>篩檢時漏判惡性會延誤治療，所以我以 Sensitivity 為主要指標。Linear SVM 的 Sensitivity 與 QDA 相同，Accuracy 最高，模型也比 RBF-SVM 簡單。</p></section>
+<section><h2>高度相關的特徵如何影響 QDA</h2><p>QDA 要替每一類各估計一個共變異數矩陣。用全部 30 個特徵需要估計 990 個參數，只用 5 個主成分則是 40 個。降維後共變異數矩陣穩定許多，平均 Accuracy 從 0.956 升到 0.961。</p><figure><img src="img/hw01_fig-003.png" alt="左：QDA 使用不同主成分數的表現。右：各類別共變異數矩陣的條件數（取 log₁₀）。" loading="lazy"><figcaption>左：QDA 使用不同主成分數的表現。右：各類別共變異數矩陣的條件數（取 log₁₀）。</figcaption></figure></section>
+<section><h2>我學到的事</h2><ul><li>單次切分可能剛好偏有利，模型比較要看重複切分的平均與變異。</li><li>Accuracy 相同，錯誤的代價可能完全不同。</li><li>較複雜的模型不一定較好，RBF 核在這裡沒有帶來好處。</li></ul><p>這份結果只供教學，不能作為臨床診斷依據。</p>
+<p><a href="files/hw01_report.pdf">完整報告（PDF）</a>　<a href="files/hw01_full_analysis.R">R 程式碼</a></p></section>
+
+</main>
+<footer><div class="wrap">陳彥嘉 Charles Chen・輔仁大學統計資訊學系・<a href="mailto:jia041010@gmail.com">jia041010@gmail.com</a></div></footer>
+</body>
+</html>

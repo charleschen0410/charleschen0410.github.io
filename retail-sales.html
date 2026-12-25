@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>零售銷售預測｜陳彥嘉</title>
+<meta name="description" content="用 SARIMA 與 LSTM 預測美國零售銷售">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap"><a href="index.html"><b>陳彥嘉 Charles Chen</b></a><nav><a href="index.html#about">關於我</a><a href="index.html#works">作業成果</a><a href="index.html#next">自主分析</a><a href="index.html#contact">聯絡</a></nav></div></header>
+<main class="wrap">
+
+<section class="page"><h1>零售銷售預測：換測試期，贏家會變嗎？</h1><p>自主資料分析・Python（statsmodels、TensorFlow）</p>
+<p>CO₂ 作業只用了一個測試期。我想知道，換一份有年底旺季的資料、再多換幾個測試期，SARIMA 和 LSTM 誰比較可靠。</p>
+<p class="key">最後 24 個月 LSTM 最準，MAPE 是 1.28%。換 10 個測試期後，SARIMA 贏 7 次，平均 MAPE 3.20%；LSTM 平均 7.72%。</p></section>
+<section><h2>資料</h2><p>美國零售銷售月資料，1992 年 1 月到 2016 年 5 月，共 293 個月，單位是百萬美元，沒有缺值。取自 Prophet 專案的<a href="https://github.com/facebook/prophet/blob/main/examples/example_retail_sales.csv">公開範例資料集</a>。</p><figure><img src="img/retail_data.png" alt="左：銷售額長期成長，2008 年金融海嘯時下滑。右：12 月平均比趨勢高 16.3%，1 月低 10.2%。" loading="lazy"><figcaption>左：銷售額長期成長，2008 年金融海嘯時下滑。右：12 月平均比趨勢高 16.3%，1 月低 10.2%。</figcaption></figure></section>
+<section><h2>做法</h2><ol><li>季節波動會隨銷售額變大，所以先取對數再建模。</li><li>以 Naive、Drift、Seasonal naive 為基準。</li><li>SARIMA 做一般差分和季節差分各 1 次，用 AIC 從 18 個候選模型中選階數。</li><li>LSTM 用過去 24 個月的變化量，逐月往前預測。</li><li>先預測最後 24 個月，再從 2006 年起換 10 個測試期，每次預測 12 個月。</li></ol></section>
+<section><h2>只看最後 24 個月：LSTM 最準</h2>
+<div class="scroll"><table><thead><tr><th>模型</th><th>RMSE（百萬美元）</th><th>MAE（百萬美元）</th><th>MAPE (%)</th><th>MASE</th></tr></thead><tbody><tr class=hit><td>LSTM</td><td>7,647</td><td>5,657</td><td>1.28</td><td>0.363</td></tr><tr><td>SARIMA(2,1,2)(0,1,1)₁₂</td><td>15,535</td><td>14,100</td><td>3.19</td><td>0.905</td></tr><tr><td>Seasonal naive</td><td>23,298</td><td>21,197</td><td>4.75</td><td>1.361</td></tr><tr><td>Naive</td><td>32,377</td><td>24,957</td><td>5.78</td><td>1.602</td></tr><tr><td>Drift</td><td>40,928</td><td>35,532</td><td>8.25</td><td>2.281</td></tr></tbody></table></div>
+<figure><img src="img/retail_forecast.png" alt="最後 24 個月的預測與實際值。" loading="lazy"><figcaption>最後 24 個月的預測與實際值。</figcaption></figure></section>
+<section><h2>換 10 個測試期：SARIMA 比較可靠</h2>
+<div class="scroll"><table><thead><tr><th>測試期起點</th><th>SARIMA</th><th>LSTM</th><th>Seasonal naive</th></tr></thead><tbody><tr><td>2006-06</td><td>2.15</td><td>2.86</td><td>3.52</td></tr><tr><td>2007-06</td><td>1.79</td><td>5.96</td><td>3.20</td></tr><tr><td>2008-06</td><td>11.13</td><td>14.02</td><td>8.30</td></tr><tr><td>2009-06</td><td>5.58</td><td>20.12</td><td>5.94</td></tr><tr><td>2010-06</td><td>3.41</td><td>21.22</td><td>5.71</td></tr><tr><td>2011-06</td><td>2.48</td><td>3.46</td><td>6.56</td></tr><tr><td>2012-06</td><td>1.04</td><td>4.26</td><td>3.50</td></tr><tr><td>2013-06</td><td>1.04</td><td>2.73</td><td>3.55</td></tr><tr><td>2014-06</td><td>2.40</td><td>1.38</td><td>3.46</td></tr><tr><td>2015-06</td><td>0.96</td><td>1.17</td><td>2.67</td></tr><tr class=hit><td>平均</td><td>3.20</td><td>7.72</td><td>4.64</td></tr></tbody></table></div>
+<p class="cap">表中數字是 MAPE（%）。</p>
+<figure><img src="img/retail_rolling.png" alt="每個測試期的 MAPE。金融海嘯前後，LSTM 的誤差最大。" loading="lazy"><figcaption>每個測試期的 MAPE。金融海嘯前後，LSTM 的誤差最大。</figcaption></figure>
+<p>2008 年 6 月起的測試期遇上金融海嘯，SARIMA 和 LSTM 都輸給照抄去年的 Seasonal naive。之後兩年 LSTM 的誤差超過 20%，SARIMA 則較快恢復。</p></section>
+<section><h2>我學到的事</h2><ul><li>只看一個測試期，會得到「LSTM 最好」的結論。多換幾個測試期，結論就反過來。</li><li>這和乳癌作業一樣：模型比較要重複驗證，不能只看一次結果。</li><li>遇到突發事件，只看歷史銷售的模型都會失準。</li></ul></section>
+<section><h2>限制</h2><ul><li>SARIMA 殘差的 Ljung–Box p 值是 0.002，表示還有規律沒有抓到，可能和每月的週末天數不同有關，尚未驗證。</li><li>LSTM 每次只用一個隨機種子，也沒有調整超參數。</li><li>模型沒有加入景氣、物價等外部變數。</li></ul><p><a href="files/retail_sales_forecast.ipynb">完整 Notebook</a></p></section>
+
+</main>
+<footer><div class="wrap">陳彥嘉 Charles Chen・輔仁大學統計資訊學系・<a href="mailto:jia041010@gmail.com">jia041010@gmail.com</a></div></footer>
+</body>
+</html>
