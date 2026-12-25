@@ -2,7 +2,7 @@
 
 輔仁大學統計資訊學系學生，用 R 和 Python 做資料分析與機器學習。
 
-**🌐 數位簡歷與作品集：https://YOUR_ACCOUNT.github.io/**
+**🌐 數位簡歷與作品集：https://charleschen0410.github.io/**
 
 ---
 
