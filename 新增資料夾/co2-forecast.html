@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CO₂ 五年預測：SARIMA 與 LSTM｜陳彥嘉</title>
+<meta name="description" content="比較 SARIMA 與 LSTM 的 CO₂ 五年預測">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap"><a href="index.html"><b>陳彥嘉 Charles Chen</b></a><nav><a href="index.html#about">關於我</a><a href="index.html#works">作業成果</a><a href="index.html#next">自主分析</a><a href="index.html#contact">聯絡</a></nav></div></header>
+<main class="wrap">
+
+<section class="page"><h1>CO₂ 五年預測：SARIMA 與 LSTM</h1><p>機器學習第十五週作業・授課：吳周駿老師・2026/12/21・Python（statsmodels、TensorFlow）</p>
+<p>深度學習一定比傳統方法好嗎？我在同一份資料、同一個測試期上比較兩者。</p>
+<p class="key">SARIMA 的測試 RMSE 是 0.945 ppm，LSTM 是 1.517 ppm。這份資料上，傳統方法比較準。</p></section>
+<section><h2>資料</h2><p>夏威夷 Mauna Loa 觀測站的大氣 CO₂ 濃度，1958 年 3 月到 2001 年 12 月，共 526 個月。最後 60 個月當測試期，其餘 466 個月用來訓練。</p><figure><img src="img/w15_fig1_co2.png" alt="CO₂ 月平均濃度：長期上升，加上固定的 12 個月季節循環。" loading="lazy"><figcaption>CO₂ 月平均濃度：長期上升，加上固定的 12 個月季節循環。</figcaption></figure></section>
+<section><h2>做法</h2><ol><li>先建立 Naive、Seasonal naive、Drift 三個基準。</li><li>用 ADF 與 KPSS 檢定決定差分次數：一般差分 1 次、季節差分 1 次。</li><li>比較 18 個 SARIMA 模型的 AIC，選出 SARIMA(1,1,1)(0,1,1)₁₂。殘差的 Ljung–Box p 值為 0.44（24 期），沒有顯著自相關。</li><li>LSTM 用過去 24 個月的變化量預測下一個月，一步一步推到 60 個月。</li></ol></section>
+<section><h2>結果</h2>
+<div class="scroll"><table><thead><tr><th>模型</th><th>RMSE</th><th>MAE</th><th>MAPE (%)</th><th>MASE</th></tr></thead><tbody><tr class=hit><td>SARIMA(1,1,1)(0,1,1)₁₂</td><td>0.945</td><td>0.850</td><td>0.231</td><td>0.678</td></tr><tr><td>LSTM（遞迴預測）</td><td>1.517</td><td>1.371</td><td>0.372</td><td>1.094</td></tr><tr><td>Drift</td><td>3.208</td><td>2.698</td><td>0.731</td><td>2.154</td></tr><tr><td>Seasonal naive</td><td>5.727</td><td>5.159</td><td>1.399</td><td>4.119</td></tr><tr><td>Naive</td><td>6.188</td><td>5.504</td><td>1.491</td><td>4.394</td></tr></tbody></table></div>
+<p>LSTM 的數字會隨執行環境略有變動，課堂投影片上的結果是 1.731。兩次結果的結論相同。</p>
+<figure><img src="img/w15_fig4_compare.png" alt="同一個測試期的 60 個月預測。" loading="lazy"><figcaption>同一個測試期的 60 個月預測。</figcaption></figure><figure><img src="img/w15_fig3_sarima.png" alt="SARIMA 預測與 95% 預測區間。" loading="lazy"><figcaption>SARIMA 預測與 95% 預測區間。</figcaption></figure></section>
+<section><h2>為什麼是 SARIMA 勝出</h2><p>CO₂ 有穩定的上升趨勢和固定的季節循環，正好符合 SARIMA 的假設。LSTM 實際只有 393 筆訓練樣本，遞迴預測時誤差還會一步步累積。</p></section>
+<section><h2>我學到的事</h2><ul><li>先做簡單的基準，才知道複雜模型有沒有真的帶來價值。</li><li>AIC 只用訓練集計算，所以能在不偷看測試集的情況下選模型。</li><li>結論只對這個測試期成立。換成不同長度的測試期，排名可能改變。</li></ul>
+<p><a href="files/w15_co2_forecast.ipynb">Notebook（課後訂正版）</a></p></section>
+
+</main>
+<footer><div class="wrap">陳彥嘉 Charles Chen・輔仁大學統計資訊學系・<a href="mailto:jia041010@gmail.com">jia041010@gmail.com</a></div></footer>
+</body>
+</html>
